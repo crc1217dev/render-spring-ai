@@ -1,11 +1,71 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello Render</title>
+    <meta name="theme-color" content="#f8f6f0">
+    <title>오늘 뭐 먹지? | 점심 메뉴 추천</title>
+    <link rel="stylesheet" th:href="@{/css/lunch.css}" href="/css/lunch.css">
 </head>
 <body>
-    <h1 th:text="${message}">hello render!</h1>
+<main class="shell">
+    <header class="page-header">
+        <span class="eyebrow">점심 메뉴 추천</span>
+        <h1>오늘 뭐 먹지?</h1>
+        <p>고민은 잠시 내려놓고, 오늘의 메뉴를 추천받아 보세요.</p>
+    </header>
+
+    <section class="menu-card" aria-labelledby="menu-heading"
+             th:if="${recommendation != null}">
+        <p class="card-label">오늘의 추천 메뉴</p>
+        <h2 id="menu-heading" th:text="${recommendation.name()}">메뉴 이름</h2>
+        <p class="description" th:text="${recommendation.description()}">메뉴 설명</p>
+        <div class="reason">
+            <h3>추천 이유</h3>
+            <p th:text="${recommendation.reason()}">추천 이유</p>
+        </div>
+    </section>
+
+    <section class="menu-card empty-state" th:if="${recommendation == null and error == null}">
+        <div class="plate" aria-hidden="true">🍽️</div>
+        <h2>오늘의 메뉴를 골라볼까요?</h2>
+        <p>버튼을 누르면 AI가 점심 메뉴 하나를 추천해 드려요.</p>
+    </section>
+
+    <div class="error" role="alert" th:if="${error != null}" th:text="${error}"></div>
+
+    <form class="recommend-form" th:action="@{/recommend}" action="/recommend" method="post">
+        <button type="submit" id="recommend-button"
+                th:text="${recommendation != null ? '다른 메뉴 추천받기' : '점심 메뉴 추천받기'}">
+            점심 메뉴 추천받기
+        </button>
+        <p id="loading-message" role="status" hidden>메뉴를 추천하고 있어요. 잠시만 기다려 주세요.</p>
+    </form>
+
+    <footer>Powered by Groq · GPT-OSS 120B</footer>
+</main>
+
+<script>
+    const form = document.querySelector('.recommend-form');
+    const button = document.getElementById('recommend-button');
+    const loadingMessage = document.getElementById('loading-message');
+
+    form.addEventListener('submit', () => {
+        button.disabled = true;
+        button.textContent = '추천 중…';
+        loadingMessage.hidden = false;
+        form.setAttribute('aria-busy', 'true');
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            button.disabled = false;
+            button.textContent = document.querySelector('#menu-heading')
+                ? '다른 메뉴 추천받기' : '점심 메뉴 추천받기';
+            loadingMessage.hidden = true;
+            form.removeAttribute('aria-busy');
+        }
+    });
+</script>
 </body>
 </html>
